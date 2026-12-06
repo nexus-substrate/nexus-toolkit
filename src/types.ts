@@ -13,7 +13,7 @@ import { z } from 'zod';
 
 export const OrchestrateInputSchema = z.object({
   task: z.string().min(1),
-  context: z.record(z.unknown()).optional(),
+  context: z.record(z.string(), z.unknown()).optional(),
   maxIterations: z.number().min(1).max(50).optional(),
   timeout: z.number().min(1000).max(600000).optional(),
 });
