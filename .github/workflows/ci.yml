@@ -28,3 +28,16 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
+      - name: Verify packed type declarations
+        run: |
+          npm pack --dry-run --json > "$RUNNER_TEMP/nexus-toolkit-pack.json"
+          node --input-type=module - "$RUNNER_TEMP/nexus-toolkit-pack.json" <<'JS'
+          import { readFileSync } from 'node:fs';
+          import manifest from './package.json' with { type: 'json' };
+
+          const [pack] = JSON.parse(readFileSync(process.argv[2], 'utf8'));
+          const declarationPath = manifest.types.replace(/^\.\//, '');
+          if (!pack.files.some(({ path }) => path === declarationPath)) {
+            throw new Error(`Packed package is missing ${declarationPath}`);
+          }
+          JS
